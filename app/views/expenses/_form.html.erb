@@ -1,0 +1,98 @@
+<%= render "shared/errors", record: @expense %>
+
+<%= form_with model: [@group, @expense], class: "stack", data: { expense_split_form: true } do |form| %>
+  <div class="field">
+    <%= form.label :title, "Название" %>
+    <%= form.text_field :title, required: true, maxlength: 255 %>
+  </div>
+
+  <div class="field-grid">
+    <div class="field">
+      <%= label_tag "expense_amount", "Сумма, ₽" %>
+      <%= text_field_tag "expense[amount]", @amount_input,
+        id: "expense_amount",
+        required: true,
+        inputmode: "decimal",
+        autocomplete: "off",
+        placeholder: "250,50" %>
+    </div>
+
+    <div class="field">
+      <%= form.label :expense_date, "Дата расхода" %>
+      <%= form.date_field :expense_date, required: true %>
+    </div>
+  </div>
+
+  <div class="field-grid">
+    <div class="field">
+      <%= form.label :category_id, "Категория" %>
+      <%= form.collection_select :category_id, @categories, :id, :name %>
+    </div>
+
+    <div class="field">
+      <%= form.label :payer_membership_id, "Плательщик" %>
+      <%= form.select :payer_membership_id,
+        options_from_collection_for_select(@memberships, :id, ->(membership) { membership.user.name }, @expense.payer_membership_id) %>
+    </div>
+  </div>
+
+  <fieldset class="fieldset">
+    <legend>Способ распределения</legend>
+    <div class="split-methods">
+      <label class="choice">
+        <%= form.radio_button :split_method, "equal", data: { split_method_radio: true } %>
+        <span>Поровну между выбранными участниками</span>
+      </label>
+      <label class="choice">
+        <%= form.radio_button :split_method, "custom", data: { split_method_radio: true } %>
+        <span>Конкретные суммы для каждого участника</span>
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset class="fieldset">
+    <legend>Участники распределения</legend>
+    <p class="hint">
+      Плательщик не обязан входить в число участников распределения. При выборе конкретных сумм их итог должен точно совпадать с суммой расхода.
+    </p>
+    <div class="participants-list">
+      <% is_custom_split = @expense.split_method == "custom" %>
+      <% @memberships.each do |membership| %>
+        <% checked = @selected_participant_ids.include?(membership.id) %>
+        <div class="participant-row" data-participant-row>
+          <label class="choice">
+            <%= check_box_tag "expense[participant_membership_ids][]",
+              membership.id,
+              checked,
+              id: "participant_membership_#{membership.id}",
+              data: { participant_checkbox: true } %>
+            <span><%= membership.user.name %></span>
+          </label>
+          <div class="custom-share-field" data-custom-share-field<%= " hidden" unless is_custom_split %>>
+            <%= label_tag "custom_share_#{membership.id}", "Доля, ₽", class: "inline-label" %>
+            <%= text_field_tag "expense[custom_shares][#{membership.id}]",
+              @custom_share_inputs[membership.id.to_s],
+              id: "custom_share_#{membership.id}",
+              inputmode: "decimal",
+              autocomplete: "off",
+              placeholder: "0,00",
+              disabled: !is_custom_split,
+              data: { custom_share_input: true } %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <div class="field">
+    <%= form.label :notes, "Примечание (необязательно)" %>
+    <%= form.text_area :notes, rows: 3 %>
+  </div>
+
+  <div class="actions">
+    <%= form.submit @expense.persisted? ? "Сохранить изменения" : "Добавить расход" %>
+    <%= link_to "Отмена",
+      @expense.persisted? ? group_expense_path(@group, @expense) : group_expenses_path(@group),
+      class: "button secondary" %>
+  </div>
+<% end %>

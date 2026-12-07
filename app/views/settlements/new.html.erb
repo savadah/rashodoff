@@ -1,0 +1,10 @@
+<% content_for :title, "Записать перевод · #{@group.name} — RashodOff" %>
+<%= render "groups/navigation", group: @group %>
+
+<section class="panel">
+  <h1>Записать фактический перевод</h1>
+  <p class="hint">
+    Записывайте только реально выполненный перевод. После сохранения балансы участников группы будут пересчитаны.
+  </p>
+  <%= render "form" %>
+</section>

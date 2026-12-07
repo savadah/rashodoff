@@ -1,0 +1,7 @@
+<% content_for :title, "Новый расход · #{@group.name} — RashodOff" %>
+<%= render "groups/navigation", group: @group %>
+
+<section class="panel">
+  <h1>Новый расход</h1>
+  <%= render "form" %>
+</section>

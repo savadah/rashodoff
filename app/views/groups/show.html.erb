@@ -1,0 +1,201 @@
+<% content_for :title, "#{@group.name} — RashodOff" %>
+<% owner = @group.created_by_id == current_user.id %>
+<%= render "groups/navigation", group: @group %>
+
+<div class="heading">
+  <h1><%= @group.name %></h1>
+  <div class="actions">
+    <%= link_to "Добавить расход", new_group_expense_path(@group), class: "button" %>
+    <% if owner %>
+      <%= link_to "Переименовать", edit_group_path(@group), class: "button secondary" %>
+    <% end %>
+  </div>
+</div>
+
+<div class="overview-grid">
+  <section class="panel overview-card overview-summary" aria-labelledby="group-about">
+    <h2 id="group-about">О группе</h2>
+    <p class="total-line hero-total">Всего расходов: <strong><%= format_rubles(@total_expense_cents) %></strong></p>
+    <% if @group.description.present? %>
+      <p class="overview-desc"><%= @group.description %></p>
+    <% end %>
+    <p class="kpi-note">Владелец группы — <strong><%= @group.created_by.name %></strong></p>
+  </section>
+
+  <section class="panel overview-card">
+    <h2 class="section-heading-row">
+      <span>Участники</span>
+      <span class="count-pill"><%= @members.size %></span>
+    </h2>
+    <ul class="members">
+      <% @members.each do |member| %>
+        <li><%= member.name %></li>
+      <% end %>
+    </ul>
+  </section>
+
+  <% if owner %>
+    <% invite_url = group_invite_url(@group.invite_code) %>
+    <section class="panel overview-card overview-invite" aria-labelledby="group-invite-heading" data-invite-tabs>
+      <div class="invite-header-row">
+        <div>
+          <h2 id="group-invite-heading">Приглашение в группу</h2>
+          <p class="kpi-note">Пригласите участников по ссылке или добавьте знакомых из прошлых групп.</p>
+        </div>
+        <div class="invite-tabs" role="tablist" aria-label="Способ приглашения в группу">
+          <button
+            type="button"
+            class="invite-tab"
+            role="tab"
+            id="invite-tab-link"
+            aria-controls="invite-panel-link"
+            aria-selected="true"
+            tabindex="0"
+            data-invite-tab="link"
+          >Ссылка и код</button>
+          <button
+            type="button"
+            class="invite-tab"
+            role="tab"
+            id="invite-tab-known"
+            aria-controls="invite-panel-known"
+            aria-selected="false"
+            tabindex="-1"
+            data-invite-tab="known"
+          >
+            <span>Добавить знакомых</span>
+            <span class="invite-tab-count"><%= @known_candidates.size %></span>
+          </button>
+        </div>
+      </div>
+
+      <div id="invite-panel-link" role="tabpanel" aria-labelledby="invite-tab-link" data-invite-panel="link">
+        <div class="invite-methods">
+          <div class="invite-method">
+            <span class="invite-method-label">Ссылка-приглашение</span>
+            <div class="invite-code-row">
+              <code class="invite-url-code"><%= invite_url %></code>
+              <button
+                type="button"
+                class="button copy-button"
+                data-copy-text="<%= invite_url %>"
+                data-copy-default="Скопировать ссылку"
+                data-copy-done="Ссылка скопирована"
+                data-copy-announce="Ссылка приглашения скопирована в буфер обмена"
+              >Скопировать ссылку</button>
+              <span class="sr-only" role="status" aria-live="polite" data-copy-status></span>
+            </div>
+          </div>
+
+          <div class="invite-method">
+            <span class="invite-method-label">Код приглашения</span>
+            <div class="invite-code-row">
+              <code><%= @group.invite_code %></code>
+              <button
+                type="button"
+                class="button copy-button"
+                data-copy-text="<%= @group.invite_code %>"
+                data-copy-default="Скопировать код"
+                data-copy-done="Код скопирован"
+                data-copy-announce="Код приглашения скопирован в буфер обмена"
+              >Скопировать код</button>
+              <span class="sr-only" role="status" aria-live="polite" data-copy-status></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="invite-link-footer">
+          <p class="kpi-note invite-security-note">
+            Если ссылка попала не туда, обновите её — старая сразу перестанет действовать, а текущие участники останутся в группе.
+          </p>
+          <%= button_to "Обновить ссылку",
+            regenerate_invite_group_path(@group),
+            method: :post,
+            class: "secondary",
+            form: { data: { confirm_message: "Старая ссылка и код сразу перестанут работать. Обновить?" } } %>
+        </div>
+      </div>
+
+      <div id="invite-panel-known" role="tabpanel" aria-labelledby="invite-tab-known" data-invite-panel="known" hidden>
+        <% if @known_candidates.empty? %>
+          <div class="known-empty">
+            <p class="known-empty-title">Список пуст</p>
+            <p class="kpi-note">
+              Здесь появятся люди, с которыми вы уже состояли в других группах. Пока пригласите участников по ссылке.
+            </p>
+          </div>
+        <% else %>
+          <%= form_with url: add_known_members_group_path(@group), method: :post, class: "known-form", data: { known_members_form: true } do %>
+            <div class="known-search-row">
+              <label class="sr-only" for="known-member-search">Поиск по имени или фамилии</label>
+              <input
+                id="known-member-search"
+                type="search"
+                class="known-search-input"
+                placeholder="Поиск по имени или фамилии…"
+                autocomplete="off"
+                data-known-search
+              >
+            </div>
+
+            <div class="known-grid" data-known-grid role="group" aria-label="Знакомые из других групп">
+              <% @known_candidates.each do |candidate| %>
+                <% user = candidate.user %>
+                <label
+                  class="known-tile"
+                  data-known-tile
+                  data-known-name="<%= user.name %>"
+                  data-known-group="<%= candidate.group_label %>"
+                  data-known-search-text="<%= "#{user.name} #{candidate.group_label}".downcase %>"
+                >
+                  <input
+                    type="checkbox"
+                    name="user_ids[]"
+                    value="<%= user.id %>"
+                    class="known-checkbox"
+                    data-known-checkbox
+                  >
+                  <span class="known-avatar" aria-hidden="true"><%= user.initials %></span>
+                  <span class="known-meta">
+                    <span class="known-name"><%= user.name %></span>
+                    <span class="known-group"><%= candidate.group_label %></span>
+                  </span>
+                </label>
+              <% end %>
+            </div>
+
+            <p class="known-no-matches kpi-note" data-known-no-matches hidden>
+              Никого не найдено по вашему запросу.
+            </p>
+
+            <div class="known-footer">
+              <span class="kpi-note" data-known-selection-hint>Выберите участников, чтобы добавить их сразу в группу.</span>
+              <button
+                type="submit"
+                class="button"
+                data-known-open-confirm
+                disabled
+              >Добавить выбранных</button>
+            </div>
+          <% end %>
+
+          <dialog class="confirm-dialog" aria-labelledby="known-confirm-title" data-known-confirm-dialog>
+            <div class="confirm-dialog-body">
+              <h3 id="known-confirm-title">Вы уверены, что хотите добавить этих людей?</h3>
+              <p class="kpi-note">
+                Они сразу станут участниками группы «<%= @group.name %>». Если кого-то выбрали случайно, снимите галочку перед именем.
+              </p>
+
+              <div class="confirm-list" data-known-confirm-list></div>
+
+              <div class="confirm-dialog-actions">
+                <button type="button" class="button" data-known-confirm-submit>Подтвердить и добавить</button>
+                <button type="button" class="button secondary" data-known-confirm-cancel>Отмена</button>
+              </div>
+            </div>
+          </dialog>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+</div>

@@ -1,0 +1,60 @@
+ru:
+  activerecord:
+    attributes:
+      user:
+        name: Имя
+        first_name: Имя
+        last_name: Фамилия
+        email: Email
+        password: Пароль
+        password_confirmation: Подтверждение пароля
+      group:
+        name: Название
+      expense:
+        title: Название
+        amount_cents: Сумма
+        expense_date: Дата расхода
+        category: Категория
+        category_id: Категория
+        payer_membership: Плательщик
+        payer_membership_id: Плательщик
+        created_by_membership: Создатель расхода
+        split_method: Способ распределения
+        notes: Примечание
+      expense_share:
+        group_membership: Участник распределения
+        group_membership_id: Участник распределения
+        amount_cents: Сумма доли
+      settlement:
+        group: Группа
+        group_id: Группа
+        from_membership: Отправитель
+        from_membership_id: Отправитель
+        to_membership: Получатель
+        to_membership_id: Получатель
+        recorded_by_membership: Автор записи
+        recorded_by_membership_id: Автор записи
+        amount_cents: Сумма
+        paid_at: Дата перевода
+        notes: Примечание
+    errors:
+      messages:
+        record_invalid: "Данные не прошли проверку: %{errors}"
+        required: "нужно указать"
+      models:
+        user:
+          attributes:
+            password_confirmation:
+              confirmation: "не совпадает с паролем"
+  errors:
+    messages:
+      blank: "нужно указать"
+      invalid: "указано неверно"
+      taken: "уже используется"
+      too_short: "должен содержать не менее %{count} символов"
+      password_too_long: "не должен превышать 72 байта"
+      not_a_number: "должна быть числом"
+      not_an_integer: "должна быть целым числом"
+      greater_than: "должна быть больше %{count}"
+      greater_than_or_equal_to: "не может быть меньше %{count}"
+      inclusion: "выбрано недопустимое значение"

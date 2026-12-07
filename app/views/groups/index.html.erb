@@ -1,0 +1,35 @@
+<% content_for :title, "Мои группы — RashodOff" %>
+<div class="heading">
+  <h1>Мои группы</h1>
+  <%= link_to "Создать группу", new_group_path, class: "button" %>
+</div>
+
+<% if @groups.any? %>
+  <ul class="group-list">
+    <% @groups.each do |group| %>
+      <li class="panel group-card">
+        <h2><%= link_to group.name, group, class: "group-card-link" %></h2>
+        <% if group.description.present? %><p class="group-card-desc"><%= group.description %></p><% end %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <section class="panel empty-state">
+    <p>У вас пока нет групп.</p>
+    <p class="hint">Создайте новую группу для общих трат или введите код приглашения ниже.</p>
+    <div class="actions">
+      <%= link_to "Создать первую группу", new_group_path, class: "button" %>
+    </div>
+  </section>
+<% end %>
+
+<section class="panel">
+  <h2>Присоединиться к группе</h2>
+  <%= form_with url: join_groups_path, class: "join-form" do |form| %>
+    <div class="field">
+      <%= form.label :invite_code, "Код приглашения" %>
+      <%= form.text_field :invite_code, required: true, autocomplete: "off", spellcheck: false, placeholder: "Вставьте 32-символьный код…" %>
+    </div>
+    <%= form.submit "Присоединиться" %>
+  <% end %>
+</section>

@@ -1,0 +1,88 @@
+<% content_for :title, "#{@expense.title} · #{@group.name} — RashodOff" %>
+<%= render "groups/navigation", group: @group %>
+
+<div class="heading">
+  <h1><%= @expense.title %></h1>
+  <p class="amount-badge"><%= format_rubles(@expense.amount_cents) %></p>
+</div>
+
+<section class="panel">
+  <h2>Сведения о расходе</h2>
+  <dl class="details-list">
+    <div>
+      <dt>Дата расхода</dt>
+      <dd><%= format_date(@expense.expense_date) %></dd>
+    </div>
+    <div>
+      <dt>Категория</dt>
+      <dd><%= @expense.category.name %></dd>
+    </div>
+    <div>
+      <dt>Плательщик</dt>
+      <dd><%= @expense.payer_membership.user.name %></dd>
+    </div>
+    <div>
+      <dt>Создатель записи</dt>
+      <dd><%= @expense.created_by_membership.user.name %></dd>
+    </div>
+    <div>
+      <dt>Способ распределения</dt>
+      <dd><%= split_method_label(@expense.split_method) %></dd>
+    </div>
+    <% if @expense.notes.present? %>
+      <div>
+        <dt>Примечание</dt>
+        <dd><%= @expense.notes %></dd>
+      </div>
+    <% end %>
+  </dl>
+</section>
+
+<section class="panel">
+  <h2>Распределение долей</h2>
+  <div class="table-wrap" role="region" aria-label="Таблица распределения долей" tabindex="0">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Участник</th>
+          <th scope="col" class="numeric">Доля</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @shares.each do |share| %>
+          <tr>
+            <th scope="row"><%= share.group_membership.user.name %></th>
+            <td class="numeric"><%= format_rubles(share.amount_cents) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">Итого</th>
+          <th class="numeric"><%= format_rubles(@shares.sum(&:amount_cents)) %></th>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<% if can_manage_expense?(@expense) %>
+  <section class="panel">
+    <h2>Управление расходом</h2>
+    <p class="message warning" role="note">
+      При изменении или удалении расхода взаиморасчёты будут пересчитаны, а ранее записанные переводы останутся без изменений.
+    </p>
+    <div class="actions">
+      <%= link_to "Редактировать", edit_group_expense_path(@group, @expense), class: "button secondary" %>
+      <%= button_to "Удалить расход",
+        group_expense_path(@group, @expense),
+        method: :delete,
+        class: "danger",
+        form: {
+          data: {
+            confirm: "Удалить расход «#{@expense.title}»? Взаиморасчёты будут пересчитаны, а ранее записанные переводы останутся."
+          }
+        } %>
+    </div>
+  </section>
+<% end %>

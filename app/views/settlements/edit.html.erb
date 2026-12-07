@@ -1,0 +1,29 @@
+<% content_for :title, "Изменить перевод · #{@group.name} — RashodOff" %>
+<%= render "groups/navigation", group: @group %>
+
+<section class="panel">
+  <h1>Изменить запись перевода</h1>
+  <p class="message warning" role="note">
+    Внимание: при изменении записи перевода балансы участников группы будут пересчитаны.
+  </p>
+  <p class="hint">
+    Автор записи: <%= @settlement.recorded_by_membership.user.name %> (не изменяется при редактировании).
+  </p>
+  <%= render "form" %>
+</section>
+
+<section class="panel">
+  <h2>Удаление записи</h2>
+  <p class="message warning" role="note">
+    При удалении ошибочной записи перевода балансы участников группы будут пересчитаны.
+  </p>
+  <%= button_to "Удалить перевод",
+    group_settlement_path(@group, @settlement),
+    method: :delete,
+    class: "danger",
+    form: {
+      data: {
+        confirm: "Удалить запись перевода? Балансы участников группы будут пересчитаны."
+      }
+    } %>
+</section>

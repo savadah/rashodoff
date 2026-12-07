@@ -1,0 +1,21 @@
+<% content_for :title, "Вход — RashodOff" %>
+<section class="panel narrow">
+  <h1>Вход</h1>
+  <% if pending_invite_group %>
+    <p class="invite-banner">
+      После входа вы автоматически присоединитесь к группе <strong>«<%= pending_invite_group.name %>»</strong>.
+    </p>
+  <% end %>
+  <%= form_with scope: :session, url: login_path, class: "stack" do |form| %>
+    <div class="field">
+      <%= form.label :email, "Email" %>
+      <%= form.email_field :email, value: @email, required: true, autocomplete: "username", spellcheck: false %>
+    </div>
+    <div class="field">
+      <%= form.label :password, "Пароль" %>
+      <%= form.password_field :password, required: true, autocomplete: "current-password" %>
+    </div>
+    <%= form.submit "Войти" %>
+  <% end %>
+  <p>Впервые здесь? <%= link_to "Создать аккаунт", register_path %></p>
+</section>

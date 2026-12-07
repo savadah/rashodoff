@@ -1,0 +1,37 @@
+<% content_for :title, "Регистрация — RashodOff" %>
+<section class="panel narrow">
+  <h1>Регистрация</h1>
+  <% if pending_invite_group %>
+    <p class="invite-banner">
+      После создания аккаунта вы автоматически присоединитесь к группе <strong>«<%= pending_invite_group.name %>»</strong>.
+    </p>
+  <% end %>
+  <%= render "shared/errors", record: @user %>
+  <%= form_with model: @user, url: register_path, class: "stack" do |form| %>
+    <div class="field-grid">
+      <div class="field">
+        <%= form.label :first_name, "Имя" %>
+        <%= form.text_field :first_name, required: true, autocomplete: "given-name", maxlength: 120 %>
+      </div>
+      <div class="field">
+        <%= form.label :last_name, "Фамилия" %>
+        <%= form.text_field :last_name, required: true, autocomplete: "family-name", maxlength: 120 %>
+      </div>
+    </div>
+    <div class="field">
+      <%= form.label :email, "Email" %>
+      <%= form.email_field :email, required: true, autocomplete: "email", spellcheck: false, maxlength: 255 %>
+    </div>
+    <div class="field">
+      <%= form.label :password, "Пароль" %>
+      <%= form.password_field :password, required: true, minlength: 8, autocomplete: "new-password", aria: { describedby: "password-hint" } %>
+      <small id="password-hint" class="field-hint">Не менее 8 символов</small>
+    </div>
+    <div class="field">
+      <%= form.label :password_confirmation, "Подтверждение пароля" %>
+      <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password" %>
+    </div>
+    <%= form.submit "Создать аккаунт" %>
+  <% end %>
+  <p>Уже есть аккаунт? <%= link_to "Войти", login_path %></p>
+</section>

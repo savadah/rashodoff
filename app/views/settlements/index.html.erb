@@ -1,0 +1,65 @@
+<% content_for :title, "Взаиморасчёты · #{@group.name} — RashodOff" %>
+<%= render "groups/navigation", group: @group %>
+
+<div class="heading">
+  <h1>Взаиморасчёты группы «<%= @group.name %>»</h1>
+  <div class="actions">
+    <%= link_to "Записать перевод", new_group_settlement_path(@group), class: "button" %>
+  </div>
+</div>
+
+<section class="panel" aria-labelledby="proposed-settlements">
+  <h2 id="proposed-settlements">Предлагаемые переводы</h2>
+  <p class="hint">
+    План строится на основе текущих чистых балансов и не записывает переводы автоматически. Фиксируйте только фактически выполненный перевод.
+  </p>
+
+  <% if @balance_result.error %>
+    <p class="message error" role="alert"><%= @balance_result.error %></p>
+  <% elsif @settlement_plan.error %>
+    <p class="message error" role="alert"><%= @settlement_plan.error %></p>
+  <% elsif @settlement_plan.transfers.empty? %>
+    <p>Все балансы в группе закрыты — предлагаемых переводов нет.</p>
+  <% else %>
+    <div class="table-wrap" role="region" aria-label="Таблица предлагаемых переводов" tabindex="0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Отправитель</th>
+            <th scope="col">Получатель</th>
+            <th scope="col" class="numeric">Сумма</th>
+            <th scope="col" class="actions-col">Действие</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @settlement_plan.transfers.each do |transfer| %>
+            <tr>
+              <td><%= @member_names_by_membership_id.fetch(transfer.from_membership_id) %></td>
+              <td><%= @member_names_by_membership_id.fetch(transfer.to_membership_id) %></td>
+              <td class="numeric">
+                <%= format_rubles(transfer.amount_cents) %>
+                <% if transfer.amount_cents > ExpenseSplitter::MAX_AMOUNT_CENTS %>
+                  <br><small class="hint">Больше лимита одной записи — запишите частями</small>
+                <% end %>
+              </td>
+              <td class="actions-col">
+                <% if can_record_transfer?(transfer.from_membership_id) %>
+                  <%= link_to "Записать перевод",
+                    new_group_settlement_path(
+                      @group,
+                      from_membership_id: transfer.from_membership_id,
+                      to_membership_id: transfer.to_membership_id,
+                      amount_cents: transfer.amount_cents
+                    ),
+                    class: "button" %>
+                <% else %>
+                  Только отправитель или владелец
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>

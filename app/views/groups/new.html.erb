@@ -1,0 +1,19 @@
+<% content_for :title, "Создать группу — RashodOff" %>
+<section class="panel narrow">
+  <h1>Создать группу</h1>
+  <%= render "shared/errors", record: @group %>
+  <%= form_with model: @group, class: "stack" do |form| %>
+    <div class="field">
+      <%= form.label :name, "Название" %>
+      <%= form.text_field :name, required: true, maxlength: 255 %>
+    </div>
+    <div class="field">
+      <%= form.label :description, "Описание (необязательно)" %>
+      <%= form.text_area :description, rows: 3 %>
+    </div>
+    <div class="actions">
+      <%= form.submit "Создать группу" %>
+      <%= link_to "Отмена", root_path, class: "button secondary" %>
+    </div>
+  <% end %>
+</section>

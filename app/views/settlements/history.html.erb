@@ -1,0 +1,65 @@
+<% content_for :title, "История переводов · #{@group.name} — RashodOff" %>
+<%= render "groups/navigation", group: @group %>
+
+<div class="heading">
+  <h1>История переводов группы «<%= @group.name %>»</h1>
+</div>
+
+<section class="panel" aria-labelledby="settlement-history">
+  <h2 id="settlement-history">Фактические переводы</h2>
+  <% if @settlements.any? %>
+    <div class="table-wrap" role="region" aria-label="Таблица фактических переводов" tabindex="0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col" class="date-col">Дата</th>
+            <th scope="col">Отправитель</th>
+            <th scope="col">Получатель</th>
+            <th scope="col" class="numeric">Сумма</th>
+            <th scope="col">Автор записи</th>
+            <th scope="col">Примечание</th>
+            <th scope="col" class="actions-col">Действия</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @settlements.each do |settlement| %>
+            <tr>
+              <td class="date-col"><%= format_date(settlement.paid_at) %></td>
+              <td><%= settlement.from_membership.user.name %></td>
+              <td><%= settlement.to_membership.user.name %></td>
+              <td class="numeric"><%= format_rubles(settlement.amount_cents) %></td>
+              <td><%= settlement.recorded_by_membership.user.name %></td>
+              <td><%= settlement.notes.presence || "—" %></td>
+              <td class="actions-col">
+                <% if can_manage_settlement?(settlement) %>
+                  <div class="actions">
+                    <%= link_to "Изменить", edit_group_settlement_path(@group, settlement), class: "button secondary" %>
+                    <%= button_to "Удалить",
+                      group_settlement_path(@group, settlement),
+                      method: :delete,
+                      class: "danger",
+                      aria: { label: "Удалить перевод" },
+                      form: {
+                        data: {
+                          confirm: "Удалить запись перевода? Балансы участников группы будут пересчитаны."
+                        }
+                      } %>
+                  </div>
+                <% else %>
+                  —
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="empty-state">
+      <p>В этой группе пока не записано ни одного фактического перевода.</p>
+      <div class="actions">
+        <%= link_to "К взаиморасчётам", group_settlements_path(@group), class: "button" %>
+      </div>
+    </div>
+  <% end %>
+</section>

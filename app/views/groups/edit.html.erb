@@ -1,0 +1,17 @@
+<% content_for :title, "Переименовать · #{@group.name} — RashodOff" %>
+<%= render "groups/navigation", group: @group %>
+<section class="panel narrow">
+  <h1>Переименовать группу</h1>
+  <p class="hint">Текущее название: <strong><%= @group.name %></strong></p>
+  <%= render "shared/errors", record: @group %>
+  <%= form_with model: @group, class: "stack" do |form| %>
+    <div class="field">
+      <%= form.label :name, "Новое название" %>
+      <%= form.text_field :name, required: true, maxlength: 255 %>
+    </div>
+    <div class="actions">
+      <%= form.submit "Сохранить название" %>
+      <%= link_to "Отмена", group_path(@group), class: "button secondary" %>
+    </div>
+  <% end %>
+</section>

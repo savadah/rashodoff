@@ -1,0 +1,41 @@
+<% content_for :title, (@group ? "Приглашение в группу «#{@group.name}» — RashodOff" : "Приглашение недействительно — RashodOff") %>
+
+<section class="panel narrow invite-landing">
+  <% if @group %>
+    <p class="invite-eyebrow">Приглашение в группу</p>
+    <h1><%= @group.name %></h1>
+    <p class="invite-meta">Владелец группы — <strong><%= @group.created_by.name %></strong></p>
+
+    <% if current_user %>
+      <p class="hint">
+        Нажмите кнопку ниже, чтобы вступить в группу и получить доступ к расходам, балансам и взаиморасчётам.
+      </p>
+      <div class="actions invite-landing-actions">
+        <%= button_to "Присоединиться к группе", group_invite_path(@group.invite_code), method: :post, class: "button" %>
+        <%= link_to "Отмена", root_path, class: "button secondary" %>
+      </div>
+    <% else %>
+      <p class="hint">
+        Создайте аккаунт или войдите — после этого вы сразу попадёте в группу «<%= @group.name %>».
+      </p>
+      <div class="actions invite-landing-actions">
+        <%= link_to "Зарегистрироваться и войти в группу", register_path, class: "button" %>
+        <%= link_to "Войти", login_path, class: "button secondary" %>
+      </div>
+    <% end %>
+  <% else %>
+    <p class="invite-eyebrow">Ссылка недоступна</p>
+    <h1>Приглашение недействительно</h1>
+    <p class="hint" role="alert">
+      Эта ссылка устарела или была обновлена владельцем группы. Попросите прислать актуальную ссылку-приглашение.
+    </p>
+    <div class="actions invite-landing-actions">
+      <% if current_user %>
+        <%= link_to "Мои группы", root_path, class: "button" %>
+      <% else %>
+        <%= link_to "Регистрация", register_path, class: "button" %>
+        <%= link_to "Войти", login_path, class: "button secondary" %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

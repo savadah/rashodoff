@@ -1,0 +1,37 @@
+<section class="panel" aria-labelledby="group-balances">
+  <h2 id="group-balances">Балансы участников</h2>
+  <p class="hint">
+    Знак <strong class="balance-legend-pos">+</strong> — участнику должны, знак <strong class="balance-legend-neg">−</strong> — участник должен.
+  </p>
+  <% if result.error %>
+    <p class="message error" role="alert"><%= result.error %></p>
+  <% else %>
+    <div class="table-wrap" role="region" aria-label="Таблица балансов участников" tabindex="0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Участник</th>
+            <th scope="col" class="numeric">Оплачено</th>
+            <th scope="col" class="numeric">Собственная доля</th>
+            <th scope="col" class="numeric">Отправлено</th>
+            <th scope="col" class="numeric">Получено</th>
+            <th scope="col" class="numeric">Чистый баланс</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% result.balances.each do |balance| %>
+            <% balance_state = balance.net_cents.positive? ? "balance-positive" : (balance.net_cents.negative? ? "balance-negative" : "balance-zero") %>
+            <tr>
+              <th scope="row"><%= balance.name %></th>
+              <td class="numeric"><%= format_rubles(balance.paid_cents) %></td>
+              <td class="numeric"><%= format_rubles(balance.share_cents) %></td>
+              <td class="numeric"><%= format_rubles(balance.sent_cents) %></td>
+              <td class="numeric"><%= format_rubles(balance.received_cents) %></td>
+              <td class="numeric"><span class="balance-badge <%= balance_state %>"><%= "+" if balance.net_cents.positive? %><%= format_rubles(balance.net_cents) %></span></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>

@@ -1,0 +1,12 @@
+<% content_for :title, "Расходы · #{@group.name} — RashodOff" %>
+<%= render "groups/navigation", group: @group %>
+
+<div class="heading">
+  <h1>Расходы группы «<%= @group.name %>»</h1>
+  <%= link_to "Добавить расход", new_group_expense_path(@group), class: "button" %>
+</div>
+
+<section class="panel">
+  <p class="total-line">Всего расходов: <strong><%= format_rubles(@total_expense_cents) %></strong></p>
+  <%= render "expenses/list", group: @group, expenses: @expenses %>
+</section>

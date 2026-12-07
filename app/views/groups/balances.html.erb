@@ -1,0 +1,8 @@
+<% content_for :title, "Балансы · #{@group.name} — RashodOff" %>
+<%= render "groups/navigation", group: @group %>
+
+<div class="heading">
+  <h1>Балансы группы «<%= @group.name %>»</h1>
+</div>
+
+<%= render "balances", result: @balance_result %>

@@ -1,0 +1,67 @@
+<%= render "shared/errors", record: @settlement %>
+
+<% if @proposal_full_amount_cents %>
+  <p class="message warning" role="note">
+    Полная сумма предлагаемого перевода (<%= format_rubles(@proposal_full_amount_cents) %>) превышает максимальный размер одной записи (<%= format_rubles(ExpenseSplitter::MAX_AMOUNT_CENTS) %>). В поле суммы подставлено максимально допустимое значение для частичной записи; остаток можно зафиксировать отдельным переводом.
+  </p>
+<% end %>
+
+<% form_data = @settlement.persisted? ? { confirm: "Сохранить изменения перевода? Балансы участников группы будут пересчитаны." } : {} %>
+<%= form_with model: [@group, @settlement], class: "stack", data: form_data do |form| %>
+  <div class="field-grid">
+    <div class="field">
+      <% if owner? %>
+        <%= form.label :from_membership_id, "Отправитель" %>
+        <%= form.select :from_membership_id,
+          options_from_collection_for_select(@memberships, :id, ->(membership) { membership.user.name }, @settlement.from_membership_id),
+          { prompt: "Выберите отправителя" },
+          required: true %>
+      <% else %>
+        <span class="inline-label">Отправитель</span>
+        <% if @settlement.persisted? %>
+          <p><%= @settlement.from_membership&.user&.name || @current_membership.user.name %></p>
+        <% else %>
+          <p><%= @current_membership.user.name %></p>
+          <%= form.hidden_field :from_membership_id, value: @current_membership.id %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="field">
+      <%= form.label :to_membership_id, "Получатель" %>
+      <%= form.select :to_membership_id,
+        options_from_collection_for_select(@memberships, :id, ->(membership) { membership.user.name }, @settlement.to_membership_id),
+        { prompt: "Выберите получателя" },
+        required: true %>
+    </div>
+  </div>
+
+  <div class="field-grid">
+    <div class="field">
+      <%= label_tag "settlement_amount", "Сумма, ₽" %>
+      <%= text_field_tag "settlement[amount]", @amount_input,
+        id: "settlement_amount",
+        required: true,
+        inputmode: "decimal",
+        autocomplete: "off",
+        placeholder: "250,50" %>
+    </div>
+
+    <div class="field">
+      <%= form.label :paid_at, "Дата перевода" %>
+      <%= form.date_field :paid_at, required: true %>
+    </div>
+  </div>
+
+  <div class="field">
+    <%= form.label :notes, "Примечание (необязательно)" %>
+    <%= form.text_area :notes, rows: 3 %>
+  </div>
+
+  <div class="actions">
+    <%= form.submit @settlement.persisted? ? "Сохранить изменения" : "Записать перевод" %>
+    <%= link_to "Отмена",
+      @settlement.persisted? ? history_group_settlements_path(@group) : group_settlements_path(@group),
+      class: "button secondary" %>
+  </div>
+<% end %>

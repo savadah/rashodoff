@@ -1,0 +1,69 @@
+<% content_for :title, "Аналитика · #{@group.name} — RashodOff" %>
+<%= render "groups/navigation", group: @group %>
+
+<div class="heading">
+  <h1>Аналитика группы «<%= @group.name %>»</h1>
+</div>
+
+<section class="panel" aria-labelledby="analytics-expenses">
+  <h2 id="analytics-expenses">Расходы по категориям</h2>
+  <p class="total-line hero-total">Всего расходов: <strong><%= format_rubles(@total_expense_cents) %></strong></p>
+  <p class="hint">
+    Учитываются только расходы текущей группы за всё время; фактические переводы в суммы категорий не включаются.
+  </p>
+
+  <% if @category_totals.empty? %>
+    <div class="empty-state">
+      <p>В этой группе пока нет расходов.</p>
+      <div class="actions">
+        <%= link_to "Добавить расход", new_group_expense_path(@group), class: "button" %>
+      </div>
+    </div>
+  <% else %>
+    <ul class="category-bars" aria-label="Структура расходов по категориям">
+      <% @category_totals.sort_by { |(_key, cents)| -cents }.each do |(_category_id, name), amount_cents| %>
+        <%
+          permille = @total_expense_cents.positive? ? ((amount_cents * 1000) / @total_expense_cents) : 0
+          percent_label = if amount_cents.positive? && permille.zero?
+            "< 0,1%"
+          else
+            "#{permille / 10},#{permille % 10}%"
+          end
+          bar_permille = amount_cents.positive? ? [permille, 15].max : 0
+          bar_width = "#{bar_permille / 10}.#{bar_permille % 10}%"
+        %>
+        <li class="category-bar-item">
+          <div class="category-bar-header">
+            <span class="category-bar-name"><%= name %></span>
+            <span class="category-bar-meta">
+              <span class="category-bar-pct"><%= percent_label %></span>
+              <span class="category-bar-amount"><%= format_rubles(amount_cents) %></span>
+            </span>
+          </div>
+          <div class="category-bar-track" aria-hidden="true">
+            <div class="category-bar-fill" style="width: <%= bar_width %>"></div>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+
+    <div class="table-wrap" role="region" aria-label="Таблица расходов по категориям" tabindex="0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Категория</th>
+            <th scope="col" class="numeric">Сумма</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @category_totals.each do |(_category_id, name), amount_cents| %>
+            <tr>
+              <th scope="row"><%= name %></th>
+              <td class="numeric"><%= format_rubles(amount_cents) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>

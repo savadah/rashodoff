@@ -1,0 +1,23 @@
+# Локальные настройки Bundler и редакторов
+/.bundle/
+/.ruby-lsp/
+
+# Секреты и локальные настройки подключения
+.env*
+/config/master.key
+/config/credentials/*.key
+/config/*.key
+pgpass.conf
+.pgpass
+
+# Файлы, которые Rails создаёт при запуске и сборке
+/log/*
+/tmp/*
+/storage/*
+/public/assets/
+
+# Материалы разработки и проверки
+/reports/
+/coverage/
+/.agents/
+/AGENTS.md

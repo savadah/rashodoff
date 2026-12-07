@@ -1,0 +1,22 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
+
+local: &local
+  <<: *default
+  host: <%= ENV.fetch("PGHOST", "localhost").to_json %>
+  port: <%= ENV.fetch("PGPORT", 5432).to_i %>
+  username: <%= ENV.fetch("PGUSER", "shared_expenses").to_json %>
+
+development:
+  <<: *local
+  database: shared_expenses_development
+
+test:
+  <<: *local
+  database: shared_expenses_test
+
+production:
+  <<: *default
+  database: shared_expenses_production

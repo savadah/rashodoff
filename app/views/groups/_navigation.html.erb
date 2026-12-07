@@ -1,0 +1,201 @@
+<%
+  on_overview = controller_name == "groups" && %w[show edit update].include?(action_name)
+  on_expenses = controller_name == "expenses"
+  on_balances = controller_name == "groups" && action_name == "balances"
+  on_settlements = controller_name == "settlements" && %w[index new create].include?(action_name)
+  on_history = controller_name == "settlements" && %w[history edit update].include?(action_name)
+  on_analytics = controller_name == "groups" && action_name == "analytics"
+%>
+<nav class="group-nav" aria-label="Навигация по группе" data-group-nav data-group-id="<%= group.id %>">
+  <div class="group-nav-indicator" data-group-nav-indicator aria-hidden="true"></div>
+  <ul class="group-nav-list">
+    <li>
+      <%= link_to "Все группы", root_path, class: "button secondary" %>
+    </li>
+    <li>
+      <%= link_to "Обзор группы",
+        group_path(group),
+        class: on_overview ? "button group-nav-active" : "button secondary",
+        aria: (controller_name == "groups" && action_name == "show" ? { current: "page" } : {}) %>
+    </li>
+    <li>
+      <%= link_to "Расходы",
+        group_expenses_path(group),
+        class: on_expenses ? "button group-nav-active" : "button secondary",
+        aria: (on_expenses && action_name == "index" ? { current: "page" } : {}) %>
+    </li>
+    <li>
+      <%= link_to "Балансы",
+        balances_group_path(group),
+        class: on_balances ? "button group-nav-active" : "button secondary",
+        aria: (on_balances ? { current: "page" } : {}) %>
+    </li>
+    <li>
+      <%= link_to "Взаиморасчёты",
+        group_settlements_path(group),
+        class: on_settlements ? "button group-nav-active" : "button secondary",
+        aria: (controller_name == "settlements" && action_name == "index" ? { current: "page" } : {}) %>
+    </li>
+    <li>
+      <%= link_to "История переводов",
+        history_group_settlements_path(group),
+        class: on_history ? "button group-nav-active" : "button secondary",
+        aria: (controller_name == "settlements" && action_name == "history" ? { current: "page" } : {}) %>
+    </li>
+    <li>
+      <%= link_to "Аналитика",
+        analytics_group_path(group),
+        class: on_analytics ? "button group-nav-active" : "button secondary",
+        aria: (on_analytics ? { current: "page" } : {}) %>
+    </li>
+  </ul>
+</nav>
+<%= javascript_tag nonce: true do %>
+  (function () {
+    var nav = document.querySelector("[data-group-nav]");
+    if (!nav) return;
+    var indicator = nav.querySelector("[data-group-nav-indicator]");
+    var active = nav.querySelector(".group-nav-active");
+    if (!indicator || !active) return;
+
+    var rafId = null;
+    var finishTimer = null;
+    var onEndHandler = null;
+    var leavingLink = null;
+
+    function measure(el) {
+      var navRect = nav.getBoundingClientRect();
+      var elRect = el.getBoundingClientRect();
+      var styles = window.getComputedStyle(nav);
+      var borderLeft = parseFloat(styles.borderLeftWidth) || 0;
+      var borderTop = parseFloat(styles.borderTopWidth) || 0;
+      return {
+        x: elRect.left - navRect.left - borderLeft,
+        y: elRect.top - navRect.top - borderTop,
+        w: elRect.width,
+        h: elRect.height,
+        navWidth: navRect.width,
+        navHeight: navRect.height
+      };
+    }
+
+    function setBox(box) {
+      indicator.style.transform = "translate3d(" + box.x.toFixed(2) + "px, " + box.y.toFixed(2) + "px, 0)";
+      indicator.style.width = box.w.toFixed(2) + "px";
+      indicator.style.height = box.h.toFixed(2) + "px";
+    }
+
+    function clearPending() {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (finishTimer !== null) {
+        window.clearTimeout(finishTimer);
+        finishTimer = null;
+      }
+      if (onEndHandler) {
+        indicator.removeEventListener("transitionend", onEndHandler);
+        onEndHandler = null;
+      }
+      if (leavingLink) {
+        delete leavingLink.dataset.navLeaving;
+        leavingLink = null;
+      }
+      delete active.dataset.navEntering;
+      nav.classList.remove("is-indicator-animated");
+      delete nav.dataset.navAnimating;
+    }
+
+    function snap() {
+      clearPending();
+      var box = measure(active);
+      if (!box.w || !box.h) return null;
+      setBox(box);
+      nav.classList.add("is-indicator-ready");
+      return box;
+    }
+
+    nav._navIndicatorCtrl = {
+      measure: measure,
+      snap: snap,
+      clearPending: clearPending
+    };
+
+    var targetBox = measure(active);
+    if (!targetBox.w || !targetBox.h) return;
+
+    var saved = null;
+    try {
+      var raw = window.sessionStorage.getItem("shared_expenses_nav_transition");
+      if (raw) {
+        window.sessionStorage.removeItem("shared_expenses_nav_transition");
+        saved = JSON.parse(raw);
+      }
+    } catch {
+      saved = null;
+    }
+
+    var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var canAnimate = !reducedMotion &&
+      saved &&
+      String(saved.groupId) === String(nav.dataset.groupId) &&
+      saved.toPath === window.location.pathname &&
+      typeof saved.x === "number" &&
+      typeof saved.y === "number" &&
+      typeof saved.w === "number" &&
+      typeof saved.h === "number" &&
+      typeof saved.navWidth === "number" &&
+      Math.abs(targetBox.navWidth - saved.navWidth) < 2 &&
+      (Date.now() - saved.timestamp) < 2500 &&
+      (Math.abs(targetBox.x - saved.x) > 1 || Math.abs(targetBox.y - saved.y) > 1 || Math.abs(targetBox.w - saved.w) > 1);
+
+    if (canAnimate) {
+      if (saved.fromPath) {
+        var links = nav.querySelectorAll(".group-nav-list a");
+        for (var i = 0; i < links.length; i += 1) {
+          if (links[i].pathname === saved.fromPath && links[i] !== active) {
+            leavingLink = links[i];
+            break;
+          }
+        }
+      }
+
+      nav.dataset.navAnimating = "true";
+      if (leavingLink) leavingLink.dataset.navLeaving = "true";
+      active.dataset.navEntering = "true";
+      setBox(saved);
+      nav.classList.add("is-indicator-ready");
+
+      rafId = window.requestAnimationFrame(function () {
+        rafId = window.requestAnimationFrame(function () {
+          rafId = null;
+          var freshBox = measure(active);
+          if (!freshBox.w || !freshBox.h) {
+            clearPending();
+            return;
+          }
+
+          onEndHandler = function (event) {
+            if (event.target === indicator && event.propertyName === "transform") {
+              clearPending();
+            }
+          };
+          indicator.addEventListener("transitionend", onEndHandler);
+          finishTimer = window.setTimeout(clearPending, 380);
+
+          nav.classList.add("is-indicator-animated");
+          if (leavingLink) {
+            delete leavingLink.dataset.navLeaving;
+            leavingLink = null;
+          }
+          delete active.dataset.navEntering;
+          setBox(freshBox);
+        });
+      });
+    } else {
+      setBox(targetBox);
+      nav.classList.add("is-indicator-ready");
+    }
+  })();
+<% end %>
